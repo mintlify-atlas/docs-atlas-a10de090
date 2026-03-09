@@ -1,0 +1,102 @@
+{
+  "projectType": "general",
+  "projectName": "Cypress Automation Framework",
+  "projectDescription": "A TypeScript-based Cypress testing framework demonstrating best practices with Page Object Model pattern for UI and API testing.",
+  "theme": "palm",
+  "primaryColor": "#50bd93",
+  "lightColor": "#3e8474",
+  "darkColor": "#212d38",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/project-structure",
+              "concepts/page-object-model",
+              "concepts/configuration"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/writing-ui-tests",
+              "guides/writing-api-tests",
+              "guides/creating-page-objects",
+              "guides/using-fixtures",
+              "guides/running-tests"
+            ]
+          },
+          {
+            "group": "Best Practices",
+            "pages": [
+              "best-practices/test-organization",
+              "best-practices/maintainability",
+              "best-practices/typescript-usage"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Page Objects",
+            "pages": [
+              "api/base-page",
+              "api/login-page",
+              "api/home-page",
+              "api/checkout-page"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "api/navbar"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "api/ui-config",
+              "api/api-config"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Page Object Model design pattern implementation",
+    "Separate configurations for UI and API tests",
+    "TypeScript support for type safety",
+    "Reusable page objects and components",
+    "Fixture-based test data management",
+    "Custom Cypress commands support"
+  ],
+  "publicApiSurface": [
+    "BasePage",
+    "LoginPage.typeUsername(username: string)",
+    "LoginPage.typePassword(password: string)",
+    "LoginPage.clickOnLoginButton()",
+    "LoginPage.verifyErrorMessage(message: string)",
+    "LoginPage.userLogin(username: string, password: string)",
+    "HomePage.verifyHomePageIsVisible()",
+    "Checkout",
+    "Navbar.userLogout()",
+    "cy:open:ui - Open UI test runner",
+    "cy:open:api - Open API test runner",
+    "cy:run:ui - Run UI tests headlessly",
+    "cy:run:api - Run API tests headlessly"
+  ]
+}
