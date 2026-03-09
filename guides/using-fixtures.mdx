@@ -1,0 +1,587 @@
+---
+title: Using Fixtures
+description: Master test data management with Cypress fixtures for clean, maintainable, and reusable test data across your test suite.
+---
+
+## What Are Fixtures?
+
+Fixtures are external files that contain test data in JSON format. They provide a centralized way to manage test data, making your tests more maintainable and reusable.
+
+### Benefits of Using Fixtures
+
+<CardGroup cols={2}>
+  <Card title="Centralized Data" icon="database">
+    Store all test data in one location for easy updates
+  </Card>
+  <Card title="Reusability" icon="recycle">
+    Share the same data across multiple tests
+  </Card>
+  <Card title="Separation of Concerns" icon="split">
+    Keep test data separate from test logic
+  </Card>
+  <Card title="Easy Maintenance" icon="wrench">
+    Update data once, affect all tests using it
+  </Card>
+</CardGroup>
+
+## Fixture File Structure
+
+Fixtures are stored in the `cypress/fixtures/` directory:
+
+```bash
+cypress/fixtures/
+├── users.json            # User credentials
+├── loginPageData.json    # UI messages and text
+└── bookings.json         # API test data
+```
+
+## Creating Fixtures
+
+### Simple Object Fixture
+
+For single objects like user credentials:
+
+```json users.json
+{
+  "standard": "standard_user",
+  "locked": "locked_out_user",
+  "problem": "problem_user",
+  "performance": "performance_glitch_user",
+  "error": "error_user",
+  "visual": "visual_user",
+  "password": "secret_sauce"
+}
+```
+
+**Usage:**
+
+```typescript
+cy.fixture('users').then((user: any) => {
+  loginPage.typeUsername(user.standard)  // "standard_user"
+  loginPage.typePassword(user.password)  // "secret_sauce"
+})
+```
+
+### Array Fixture
+
+For collections of data:
+
+```json bookings.json
+[
+  {
+    "firstname": "James",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2018-01-01",
+      "checkout": "2019-01-01"
+    },
+    "additionalneeds": "Breakfast"
+  },
+  {
+    "firstname": "Jim",
+    "lastname": "Jones",
+    "totalprice": 681,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2022-03-26",
+      "checkout": "2025-03-19"
+    },
+    "additionalneeds": "Breakfast"
+  }
+]
+```
+
+**Usage:**
+
+```typescript
+cy.fixture('bookings').then((bookings: any) => {
+  bookings.forEach((booking, index) => {
+    cy.request(`/booking/${index + 1}`).then((res) => {
+      expect(res.body.firstname).to.equal(booking.firstname)
+      expect(res.body.lastname).to.equal(booking.lastname)
+    })
+  })
+})
+```
+
+### Nested Object Fixture
+
+For complex, structured data:
+
+```json loginPageData.json
+{
+  "errorMsg": "Epic sadface: Sorry, this user has been locked out.",
+  "successMsg": "Login successful",
+  "validation": {
+    "usernameRequired": "Username is required",
+    "passwordRequired": "Password is required"
+  }
+}
+```
+
+**Usage:**
+
+```typescript
+cy.fixture('loginPageData').then((data: any) => {
+  loginPage.verifyErrorMessage(data.errorMsg)
+  // Or access nested properties
+  loginPage.verifyValidationMessage(data.validation.usernameRequired)
+})
+```
+
+## Loading Fixtures in Tests
+
+### Method 1: Using cy.fixture() with Aliases
+
+This is the most common approach in the framework:
+
+```typescript
+describe('User Authentication', () => {
+  beforeEach(() => {
+    // Load fixture and create alias
+    cy.fixture('users').as('userData')
+    cy.fixture('loginPageData').as('loginData')
+    
+    cy.visit('/')
+  });
+
+  it('Should log in successfully', () => {
+    // Access aliased fixture
+    cy.get('@userData').then((user: any) => {
+      loginPage.typeUsername(user.standard)
+      loginPage.typePassword(user.password)
+      loginPage.clickOnLoginButton()
+    })
+  });
+});
+```
+
+<Tip>
+  Using aliases (`as()`) makes fixtures available throughout the test. The `@` prefix accesses the aliased value.
+</Tip>
+
+### Method 2: Direct Loading
+
+Load fixtures directly within tests:
+
+```typescript
+it('Should validate user data', () => {
+  cy.fixture('users').then((user: any) => {
+    // Fixture is only available within this callback
+    expect(user.standard).to.exist
+    expect(user.password).to.equal('secret_sauce')
+  })
+})
+```
+
+### Method 3: Loading Multiple Fixtures
+
+```typescript
+beforeEach(() => {
+  cy.fixture('users').as('userData')
+  cy.fixture('loginPageData').as('loginData')
+  cy.fixture('products').as('productData')
+})
+
+it('Should use multiple fixtures', () => {
+  cy.get('@userData').then((user: any) => {
+    cy.get('@loginData').then((login: any) => {
+      cy.get('@productData').then((products: any) => {
+        // Use all fixtures
+      })
+    })
+  })
+})
+```
+
+## Real-World Examples from the Framework
+
+### Example 1: Login Tests with Multiple Users
+
+```typescript LoginPageSpec.cy.ts
+let loginPage: LoginPage
+let homePage: HomePage
+
+describe('User Authentication', () => {
+  beforeEach(() => {
+    cy.fixture('users').as('userData')
+    loginPage = new LoginPage()
+    homePage = new HomePage()
+    cy.visit('/')
+  });
+
+  it('Should log in with standard user', () => {
+    cy.get('@userData').then((user: any) => {
+      loginPage.userLogin(user.standard, user.password)
+      homePage.verifyHomePageIsVisible()
+    })
+  });
+
+  it('Should log in with problem user', () => {
+    cy.get('@userData').then((user: any) => {
+      loginPage.userLogin(user.problem, user.password)
+      homePage.verifyHomePageIsVisible()
+    })
+  });
+
+  it('Should not log in with locked user', () => {
+    cy.get('@userData').then((user: any) => {
+      cy.get('@loginData').then((login: any) => {
+        loginPage.typeUsername(user.locked)
+        loginPage.typePassword(user.password)
+        loginPage.clickOnLoginButton()
+        loginPage.verifyErrorMessage(login.errorMsg)
+      })
+    })
+  });
+});
+```
+
+### Example 2: API Tests with Expected Data
+
+```typescript GETSpec.cy.ts
+describe('API Requests - GET', () => {
+  it('Should return specific booking data', () => {
+    cy.fixture('bookings').then((bookingData: any) => {
+      for (let i = 1; i < 4; i++) {
+        cy.request({
+          method: 'GET',
+          url: `/booking/${i}`,
+        }).then((res) => {
+          const { firstname, lastname, totalprice, depositpaid } = res.body
+          expect(firstname).to.equal(bookingData[i - 1].firstname)
+          expect(lastname).to.equal(bookingData[i - 1].lastname)
+          expect(totalprice).to.equal(bookingData[i - 1].totalprice)
+          expect(depositpaid).to.equal(bookingData[i - 1].depositpaid)
+        })
+      }
+    })
+  })
+});
+```
+
+## Fixture Organization Strategies
+
+### Strategy 1: By Feature
+
+Organize fixtures by application feature:
+
+```bash
+cypress/fixtures/
+├── auth/
+│   ├── users.json
+│   └── credentials.json
+├── products/
+│   ├── inventory.json
+│   └── pricing.json
+└── checkout/
+    └── payment-methods.json
+```
+
+**Usage:**
+```typescript
+cy.fixture('auth/users').as('userData')
+cy.fixture('products/inventory').as('products')
+```
+
+### Strategy 2: By Test Type
+
+Separate UI and API test data:
+
+```bash
+cypress/fixtures/
+├── ui/
+│   ├── users.json
+│   └── messages.json
+└── api/
+    ├── bookings.json
+    └── responses.json
+```
+
+### Strategy 3: By Environment
+
+Different data for different environments:
+
+```bash
+cypress/fixtures/
+├── dev/
+│   └── users.json
+├── staging/
+│   └── users.json
+└── prod/
+    └── users.json
+```
+
+## Advanced Fixture Patterns
+
+### Pattern 1: Dynamic Data with Functions
+
+Generate dynamic data at runtime:
+
+```typescript
+it('Should create booking with current date', () => {
+  cy.fixture('bookings').then((booking: any) => {
+    const today = new Date().toISOString().split('T')[0]
+    const checkoutDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+      .toISOString().split('T')[0]
+
+    cy.request({
+      method: 'POST',
+      url: '/booking',
+      body: {
+        ...booking[0],
+        bookingdates: {
+          checkin: today,
+          checkout: checkoutDate
+        }
+      }
+    })
+  })
+})
+```
+
+### Pattern 2: Fixture Merging
+
+Combine multiple fixtures:
+
+```typescript
+it('Should use merged data', () => {
+  cy.fixture('users').then((users: any) => {
+    cy.fixture('addresses').then((addresses: any) => {
+      const userData = {
+        ...users.standard,
+        address: addresses.home
+      }
+      // Use merged data
+    })
+  })
+})
+```
+
+### Pattern 3: Parameterized Tests with Fixtures
+
+```typescript
+it('Should login with multiple users', () => {
+  cy.fixture('users').then((user: any) => {
+    const userTypes = ['standard', 'problem', 'performance', 'visual']
+    
+    userTypes.forEach(userType => {
+      cy.visit('/')
+      loginPage.userLogin(user[userType], user.password)
+      homePage.verifyHomePageIsVisible()
+      navbar.userLogout()
+    })
+  })
+})
+```
+
+## TypeScript Type Safety with Fixtures
+
+Create interfaces for type-safe fixtures:
+
+```typescript types.ts
+interface UserCredentials {
+  standard: string
+  locked: string
+  problem: string
+  performance: string
+  error: string
+  visual: string
+  password: string
+}
+
+interface Booking {
+  firstname: string
+  lastname: string
+  totalprice: number
+  depositpaid: boolean
+  bookingdates: {
+    checkin: string
+    checkout: string
+  }
+  additionalneeds?: string
+}
+```
+
+**Usage with types:**
+
+```typescript
+it('Should use typed fixtures', () => {
+  cy.fixture<UserCredentials>('users').then((user) => {
+    // TypeScript knows the structure
+    loginPage.typeUsername(user.standard)
+    loginPage.typePassword(user.password)
+  })
+})
+```
+
+## Fixture Best Practices
+
+<AccordionGroup>
+  <Accordion title="Keep fixtures simple">
+    Don't over-complicate fixture structure:
+
+    ```json
+    // ✅ Good - simple and clear
+    {
+      "standard": "standard_user",
+      "password": "secret_sauce"
+    }
+
+    // ❌ Bad - overly nested
+    {
+      "users": {
+        "valid": {
+          "primary": {
+            "main": "standard_user"
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Use descriptive property names">
+    Make it clear what each property represents:
+
+    ```json
+    // ✅ Good
+    {
+      "errorMsg": "Epic sadface: Sorry, this user has been locked out."
+    }
+
+    // ❌ Bad
+    {
+      "msg1": "Epic sadface: Sorry, this user has been locked out."
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Avoid sensitive data">
+    Don't store real credentials or sensitive information:
+
+    ```json
+    // ✅ Good - test credentials
+    {
+      "username": "test_user",
+      "password": "test_pass_123"
+    }
+
+    // ❌ Bad - real credentials
+    {
+      "username": "john.doe@company.com",
+      "password": "MyRealPassword123!"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Version control fixtures">
+    Commit fixtures to version control since they're test code:
+
+    ```bash
+    # ✅ Include in git
+    git add cypress/fixtures/*.json
+
+    # ❌ Don't exclude unless they contain secrets
+    # .gitignore
+    # cypress/fixtures/*.json  ← Usually wrong
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Common Issues and Solutions
+
+<AccordionGroup>
+  <Accordion title="Fixture not found">
+    **Error:** `cy.fixture() failed because the fixture does not exist`
+
+    **Solution:** Verify the file path and name:
+
+    ```typescript
+    // Check file exists at: cypress/fixtures/users.json
+    cy.fixture('users')  // No .json extension needed
+    
+    // For subdirectories
+    cy.fixture('auth/users')
+    ```
+  </Accordion>
+
+  <Accordion title="Cannot read properties of undefined">
+    **Error:** Accessing fixture data outside the `.then()` callback
+
+    **Solution:** Access data within the callback:
+
+    ```typescript
+    // ❌ Bad
+    cy.fixture('users').as('userData')
+    const user = cy.get('@userData')  // Won't work
+
+    // ✅ Good
+    cy.get('@userData').then((user: any) => {
+      // Access user here
+    })
+    ```
+  </Accordion>
+
+  <Accordion title="Fixture data not updating">
+    **Issue:** Changes to fixture files not reflected in tests
+
+    **Solution:** Cypress caches fixtures. Reload the test or restart Cypress:
+
+    ```bash
+    # Close and reopen Cypress Test Runner
+    # Or in headless mode, just re-run
+    npm run cy:run:ui
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Fixtures vs Environment Variables
+
+<CardGroup cols={2}>
+  <Card title="Use Fixtures For" icon="database">
+    - Test data
+    - Expected results
+    - User information
+    - API payloads
+  </Card>
+  <Card title="Use Environment Variables For" icon="key">
+    - Base URLs
+    - API keys
+    - Configuration settings
+    - Sensitive credentials
+  </Card>
+</CardGroup>
+
+```typescript
+// ✅ Fixture for test data
+cy.fixture('users').then((user) => {
+  loginPage.typeUsername(user.standard)
+})
+
+// ✅ Environment variable for sensitive data
+const apiKey = Cypress.env('API_KEY')
+cy.request({
+  url: '/api/data',
+  headers: { 'Authorization': `Bearer ${apiKey}` }
+})
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Writing UI Tests" icon="browser" href="./writing-ui-tests">
+    Apply fixtures in your UI tests
+  </Card>
+  <Card title="Writing API Tests" icon="server" href="./writing-api-tests">
+    Use fixtures for API test data
+  </Card>
+  <Card title="Test Organization" icon="folder-tree" href="../best-practices/test-organization">
+    Organize fixtures with your tests
+  </Card>
+  <Card title="Maintainability" icon="wrench" href="../best-practices/maintainability">
+    Keep fixtures maintainable
+  </Card>
+</CardGroup>

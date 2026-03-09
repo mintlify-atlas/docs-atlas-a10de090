@@ -1,0 +1,378 @@
+---
+title: 'HomePage'
+description: 'Page object for product listing, filtering, and cart management'
+icon: 'house'
+---
+
+## Overview
+
+`HomePage` handles all interactions with the product inventory page, including product filtering, sorting, and adding items to the cart.
+
+**Location:** `cypress/support/pages/HomePage.ts`
+
+**Extends:** [BasePage](/api/base-page)
+
+## Class Definition
+
+```typescript
+import BasePage from "./BasePage";
+
+export default class HomePage extends BasePage {
+    private inventoryContainer: string
+    private prodSortContainer: string
+
+    constructor() {
+        super()
+        this.inventoryContainer = '#inventory_container'
+        this.prodSortContainer = '[data-test="product-sort-container"]'
+    }
+}
+```
+
+## Constructor
+
+Initializes the HomePage with required selectors.
+
+```typescript
+const homePage = new HomePage()
+```
+
+## Properties
+
+| Property | Type | Selector | Description |
+|----------|------|----------|-------------|
+| `inventoryContainer` | string | `#inventory_container` | Main inventory container element |
+| `prodSortContainer` | string | `[data-test="product-sort-container"]` | Product sort dropdown |
+| `inventoryItem` | string | `[data-test="inventory-item"]` | Individual product items (inherited from BasePage) |
+
+## Methods
+
+### verifyHomePageIsVisible
+
+Verifies that the home page inventory container is visible.
+
+```typescript
+public verifyHomePageIsVisible(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.userLogin(user.standard, user.password)
+homePage.verifyHomePageIsVisible()
+```
+
+---
+
+## Filter Selection Methods
+
+### selectFilterAtoZ
+
+Selects the "Name (A to Z)" filter option.
+
+```typescript
+public selectFilterAtoZ(): void
+```
+
+**Usage Example:**
+
+```typescript
+homePage.selectFilterAtoZ()
+homePage.verifyFilterAtoZ()
+```
+
+---
+
+### selectFilterZtoA
+
+Selects the "Name (Z to A)" filter option.
+
+```typescript
+public selectFilterZtoA(): void
+```
+
+**Usage Example:**
+
+```typescript
+homePage.selectFilterZtoA()
+homePage.verifyFilterZtoA()
+```
+
+---
+
+### selectFilterPriceLowtoHigh
+
+Selects the "Price (low to high)" filter option.
+
+```typescript
+public selectFilterPriceLowtoHigh(): void
+```
+
+**Usage Example:**
+
+```typescript
+homePage.selectFilterPriceLowtoHigh()
+homePage.verifyFilterPriceLowtoHigh()
+```
+
+---
+
+### selectFilterPriceHightoLow
+
+Selects the "Price (high to low)" filter option.
+
+```typescript
+public selectFilterPriceHightoLow(): void
+```
+
+**Usage Example:**
+
+```typescript
+homePage.selectFilterPriceHightoLow()
+homePage.verifyFilterPriceHightoLow()
+```
+
+---
+
+## Filter Verification Methods
+
+### verifyFilterAtoZ
+
+Verifies that products are sorted alphabetically from A to Z.
+
+```typescript
+public verifyFilterAtoZ(): void
+```
+
+**Implementation:**
+- Extracts all product names from inventory items
+- Sorts names alphabetically (A to Z)
+- Compares actual order with expected sorted order
+
+**Usage Example:**
+
+```typescript
+it('Should verify the A to Z selection', () => {
+    homePage.selectFilterAtoZ()
+    homePage.verifyFilterAtoZ()
+})
+```
+
+---
+
+### verifyFilterZtoA
+
+Verifies that products are sorted alphabetically from Z to A.
+
+```typescript
+public verifyFilterZtoA(): void
+```
+
+**Implementation:**
+- Extracts all product names from inventory items
+- Sorts names reverse alphabetically (Z to A)
+- Compares actual order with expected sorted order
+
+**Usage Example:**
+
+```typescript
+it('Should verify the Z to A selection', () => {
+    homePage.selectFilterZtoA()
+    homePage.verifyFilterZtoA()
+})
+```
+
+---
+
+### verifyFilterPriceLowtoHigh
+
+Verifies that products are sorted by price from lowest to highest.
+
+```typescript
+public verifyFilterPriceLowtoHigh(): void
+```
+
+**Implementation:**
+- Extracts all product prices from inventory items
+- Parses prices by removing '$' symbol
+- Sorts prices in ascending order
+- Compares actual order with expected sorted order
+
+**Usage Example:**
+
+```typescript
+it('Should verify the price low to high selection', () => {
+    homePage.selectFilterPriceLowtoHigh()
+    homePage.verifyFilterPriceLowtoHigh()
+})
+```
+
+---
+
+### verifyFilterPriceHightoLow
+
+Verifies that products are sorted by price from highest to lowest.
+
+```typescript
+public verifyFilterPriceHightoLow(): void
+```
+
+**Implementation:**
+- Extracts all product prices from inventory items
+- Parses prices by removing '$' symbol
+- Sorts prices in descending order
+- Compares actual order with expected sorted order
+
+**Usage Example:**
+
+```typescript
+it('Should verify the price high to low selection', () => {
+    homePage.selectFilterPriceHightoLow()
+    homePage.verifyFilterPriceHightoLow()
+})
+```
+
+---
+
+## Cart Management Methods
+
+### addProductToCart
+
+Adds a specific product to the cart by its index position.
+
+```typescript
+public addProductToCart(productIndex: number): void
+```
+
+<ParamField path="productIndex" type="number" required>
+  Zero-based index of the product to add (0 = first product)
+</ParamField>
+
+**Usage Example:**
+
+```typescript
+// Add the first product
+homePage.addProductToCart(0)
+
+// Add the third product
+homePage.addProductToCart(2)
+```
+
+**Real Test Example:**
+
+```typescript
+it('Should add successfully one product into the cart', () => {
+    homePage.addProductToCart(0)
+    navbar.clickOnCheckoutIcon()
+    checkout.verifyCartPageIsVisible()
+    checkout.verifyProductWasAddedToCart()
+})
+```
+
+---
+
+### addAllProductsToCart
+
+Adds all available products to the cart.
+
+```typescript
+public addAllProductsToCart(): void
+```
+
+**Implementation:**
+- Iterates through all inventory items
+- Clicks the "Add to Cart" button for each product
+
+**Usage Example:**
+
+```typescript
+homePage.addAllProductsToCart()
+navbar.clickOnCheckoutIcon()
+checkout.verifyAllProductsWereAddedToCart()
+```
+
+**Real Test Example:**
+
+```typescript
+it('Should add all the products successfully into the cart', () => {
+    homePage.addAllProductsToCart()
+    navbar.clickOnCheckoutIcon()
+    checkout.verifyCartPageIsVisible()
+    checkout.verifyAllProductsWereAddedToCart()
+    checkout.verifyThatCheckoutCounterMatch()
+})
+```
+
+---
+
+## Complete Test Flow Examples
+
+### Filter Testing
+
+```typescript
+import LoginPage from "../../support/pages/LoginPage"
+import HomePage from "../../support/pages/HomePage"
+
+let loginPage: LoginPage
+let homePage: HomePage
+
+describe('Home Page Filter Tests', () => {
+    beforeEach(() => {
+        cy.fixture('users').as('userData')
+        loginPage = new LoginPage()
+        homePage = new HomePage()
+        cy.visit('/')
+
+        cy.get('@userData').then((user: any) => {
+            loginPage.userLogin(user.standard, user.password)
+        })
+
+        homePage.verifyHomePageIsVisible()
+    })
+
+    it('Should verify the A to Z selection', () => {
+        homePage.selectFilterAtoZ()
+        homePage.verifyFilterAtoZ()
+    })
+
+    it('Should verify the price low to high selection', () => {
+        homePage.selectFilterPriceLowtoHigh()
+        homePage.verifyFilterPriceLowtoHigh()
+    })
+})
+```
+
+### Cart Management Testing
+
+```typescript
+it('Should add and verify products in cart', () => {
+    // Add single product
+    homePage.addProductToCart(0)
+    navbar.clickOnCheckoutIcon()
+    checkout.verifyProductWasAddedToCart()
+    
+    // Navigate back and add all products
+    cy.go('back')
+    homePage.addAllProductsToCart()
+    navbar.clickOnCheckoutIcon()
+    checkout.verifyAllProductsWereAddedToCart()
+    checkout.verifyThatCheckoutCounterMatch()
+})
+```
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="BasePage" icon="layer-group" href="/api/base-page">
+    Parent class providing common functionality
+  </Card>
+  <Card title="LoginPage" icon="right-to-bracket" href="/api/login-page">
+    Login before accessing home page
+  </Card>
+  <Card title="Checkout" icon="cart-shopping" href="/api/checkout-page">
+    Navigate here after adding products
+  </Card>
+  <Card title="Navbar" icon="bars" href="/api/navbar">
+    Access cart from navigation
+  </Card>
+</CardGroup>

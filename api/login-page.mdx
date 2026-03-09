@@ -1,0 +1,371 @@
+---
+title: 'LoginPage'
+description: 'Page object for user authentication and login functionality'
+icon: 'right-to-bracket'
+---
+
+## Overview
+
+`LoginPage` handles all interactions with the login page including entering credentials, submitting the login form, and validating error messages.
+
+**Location:** `cypress/support/pages/LoginPage.ts`
+
+**Extends:** [BasePage](/api/base-page)
+
+## Class Definition
+
+```typescript
+import BasePage from "./BasePage";
+
+export default class LoginPage extends BasePage {
+    private usernameField: string
+    private passwordField: string
+    private loginBtnField: string
+    private errorMsgAlert: string
+    private closeErrorBtn: string
+    private loginMainPage: string
+
+    constructor() {
+        super()
+        this.usernameField = '#user-name'
+        this.passwordField = '#password'
+        this.loginBtnField = '#login-button'
+        this.errorMsgAlert = '[data-test="error"]'
+        this.closeErrorBtn = '[data-test="error-button"]'
+        this.loginMainPage = '.login_container'
+    }
+}
+```
+
+## Constructor
+
+Initializes the LoginPage with all required selectors.
+
+```typescript
+const loginPage = new LoginPage()
+```
+
+## Properties
+
+| Property | Type | Selector | Description |
+|----------|------|----------|-------------|
+| `usernameField` | string | `#user-name` | Username input field |
+| `passwordField` | string | `#password` | Password input field |
+| `loginBtnField` | string | `#login-button` | Login submit button |
+| `errorMsgAlert` | string | `[data-test="error"]` | Error message container |
+| `closeErrorBtn` | string | `[data-test="error-button"]` | Close error button |
+| `loginMainPage` | string | `.login_container` | Main login container |
+
+## Methods
+
+### typeUsername
+
+Enters a username into the username field.
+
+```typescript
+public typeUsername(username: string): void
+```
+
+<ParamField path="username" type="string" required>
+  The username to enter
+</ParamField>
+
+**Usage Example:**
+
+```typescript
+loginPage.typeUsername('standard_user')
+```
+
+---
+
+### typePassword
+
+Enters a password into the password field.
+
+```typescript
+public typePassword(password: string): void
+```
+
+<ParamField path="password" type="string" required>
+  The password to enter
+</ParamField>
+
+**Usage Example:**
+
+```typescript
+loginPage.typePassword('secret_sauce')
+```
+
+---
+
+### clearUsernameField
+
+Clears the username input field.
+
+```typescript
+public clearUsernameField(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.clearUsernameField()
+```
+
+---
+
+### clearPasswordField
+
+Clears the password input field.
+
+```typescript
+public clearPasswordField(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.clearPasswordField()
+```
+
+---
+
+### verifyUsernameFieldCleared
+
+Verifies that the username field is empty.
+
+```typescript
+public verifyUsernameFieldCleared(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.clearUsernameField()
+loginPage.verifyUsernameFieldCleared()
+```
+
+---
+
+### verifyPasswordFieldCleared
+
+Verifies that the password field is empty.
+
+```typescript
+public verifyPasswordFieldCleared(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.clearPasswordField()
+loginPage.verifyPasswordFieldCleared()
+```
+
+---
+
+### verifyErrorMessageIsHidden
+
+Verifies that the error message is not displayed.
+
+```typescript
+public verifyErrorMessageIsHidden(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.closeErrorMessage()
+loginPage.verifyErrorMessageIsHidden()
+```
+
+---
+
+### verifyErrorMessageIsShown
+
+Verifies that the error message is visible.
+
+```typescript
+public verifyErrorMessageIsShown(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.clickOnLoginButton()
+loginPage.verifyErrorMessageIsShown()
+```
+
+---
+
+### verifyLoginMainPage
+
+Verifies that the login page main container is visible.
+
+```typescript
+public verifyLoginMainPage(): void
+```
+
+**Usage Example:**
+
+```typescript
+cy.visit('/')
+loginPage.verifyLoginMainPage()
+```
+
+---
+
+### verifyErrorMessage
+
+Verifies that the error message displays the expected text.
+
+```typescript
+public verifyErrorMessage(message: string): void
+```
+
+<ParamField path="message" type="string" required>
+  The expected error message text
+</ParamField>
+
+**Usage Example:**
+
+```typescript
+loginPage.verifyErrorMessage('Epic sadface: Sorry, this user has been locked out.')
+```
+
+---
+
+### clickOnLoginButton
+
+Clicks the login button to submit credentials.
+
+```typescript
+public clickOnLoginButton(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.typeUsername('standard_user')
+loginPage.typePassword('secret_sauce')
+loginPage.clickOnLoginButton()
+```
+
+---
+
+### closeErrorMessage
+
+Closes the error message alert.
+
+```typescript
+public closeErrorMessage(): void
+```
+
+**Usage Example:**
+
+```typescript
+loginPage.verifyErrorMessageIsShown()
+loginPage.closeErrorMessage()
+loginPage.verifyErrorMessageIsHidden()
+```
+
+---
+
+### userLogin
+
+Complete login flow - enters username, password, and clicks login button.
+
+```typescript
+public userLogin(username: string, password: string): void
+```
+
+<ParamField path="username" type="string" required>
+  The username to log in with
+</ParamField>
+
+<ParamField path="password" type="string" required>
+  The password to log in with
+</ParamField>
+
+**Supported Users:**
+
+- `standard` - Valid username
+- `locked` - Locked out username
+- `problem` - User with problems on home page
+- `performance` - User with performance glitches
+- `error` - User with errors on home page
+- `visual` - User with visual errors on home page
+- `password` - Valid password
+
+**Usage Example:**
+
+```typescript
+// Used in beforeEach hooks for test setup
+cy.fixture('users').then((user: any) => {
+    loginPage.userLogin(user.standard, user.password)
+})
+```
+
+**Real Test Example:**
+
+```typescript
+it('Should log in successfully with valid credentials', () => {
+    cy.get('@userData').then((user: any) => {
+        loginPage.verifyLoginMainPage()
+        loginPage.typeUsername(user.standard)
+        loginPage.typePassword(user.password)
+        loginPage.clickOnLoginButton()
+
+        homePage.verifyHomePageIsVisible()
+
+        navbar.userLogout()
+
+        loginPage.verifyLoginMainPage()
+    })
+})
+```
+
+## Complete Test Flow Example
+
+```typescript
+import LoginPage from "../../support/pages/LoginPage"
+import HomePage from "../../support/pages/HomePage"
+
+let loginPage: LoginPage
+let homePage: HomePage
+
+describe('Login Tests', () => {
+    beforeEach(() => {
+        loginPage = new LoginPage()
+        homePage = new HomePage()
+        cy.visit('/')
+    })
+
+    it('Should handle locked user error', () => {
+        cy.fixture('users').then((user: any) => {
+            loginPage.verifyLoginMainPage()
+            loginPage.typeUsername(user.locked)
+            loginPage.typePassword(user.password)
+            loginPage.clickOnLoginButton()
+            loginPage.verifyErrorMessageIsShown()
+            loginPage.verifyErrorMessage('Epic sadface: Sorry, this user has been locked out.')
+            loginPage.closeErrorMessage()
+            loginPage.verifyErrorMessageIsHidden()
+        })
+    })
+})
+```
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="BasePage" icon="layer-group" href="/api/base-page">
+    Parent class providing common functionality
+  </Card>
+  <Card title="HomePage" icon="house" href="/api/home-page">
+    Navigate here after successful login
+  </Card>
+  <Card title="Navbar" icon="bars" href="/api/navbar">
+    Use for logout functionality
+  </Card>
+</CardGroup>

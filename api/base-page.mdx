@@ -1,0 +1,97 @@
+---
+title: 'BasePage'
+description: 'Base class for all page objects providing common functionality and utilities'
+icon: 'layer-group'
+---
+
+## Overview
+
+`BasePage` is the foundational class that all page object classes extend. It provides common properties and protected methods that are inherited by all page objects in the framework.
+
+**Location:** `cypress/support/pages/BasePage.ts`
+
+## Class Definition
+
+```typescript
+export default class BasePage {
+    public inventoryItem: string
+
+    constructor() {
+        this.inventoryItem = '[data-test="inventory-item"]'
+    }
+
+    protected goToUrl(url: string): void {
+        cy.visit(url)
+    }
+}
+```
+
+## Constructor
+
+The constructor initializes common selectors used across multiple pages.
+
+```typescript
+const basePage = new BasePage()
+```
+
+## Properties
+
+<ResponseField name="inventoryItem" type="string" default='[data-test="inventory-item"]'>
+  Selector for inventory items, used across HomePage and Checkout pages for product manipulation and verification.
+</ResponseField>
+
+## Methods
+
+### goToUrl
+
+Navigates to a specified URL using Cypress visit command.
+
+```typescript
+protected goToUrl(url: string): void
+```
+
+<ParamField path="url" type="string" required>
+  The URL to navigate to
+</ParamField>
+
+**Access Level:** Protected (only accessible to derived classes)
+
+**Usage Example:**
+
+```typescript
+import BasePage from './BasePage'
+
+class CustomPage extends BasePage {
+    public navigateToCustomPage() {
+        this.goToUrl('/custom-page')
+    }
+}
+```
+
+## Inheritance
+
+The following page objects extend BasePage:
+
+- [LoginPage](/api/login-page) - User authentication page
+- [HomePage](/api/home-page) - Product listing and filtering page
+- [Checkout](/api/checkout-page) - Shopping cart and checkout page
+
+## Design Pattern
+
+BasePage implements the **Page Object Model (POM)** design pattern, which:
+
+- Encapsulates page-specific selectors and actions
+- Provides reusability through inheritance
+- Improves test maintainability
+- Reduces code duplication
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="LoginPage" icon="right-to-bracket" href="/api/login-page">
+    User authentication page object
+  </Card>
+  <Card title="HomePage" icon="house" href="/api/home-page">
+    Product listing page object
+  </Card>
+</CardGroup>

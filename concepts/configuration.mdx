@@ -1,0 +1,419 @@
+---
+title: Configuration
+description: Master Cypress configuration for UI and API testing, including baseUrl, specPattern, and custom settings for different test types.
+---
+
+## Configuration Strategy
+
+This framework uses separate configuration files for UI and API tests, allowing each test type to have optimized settings:
+
+<CardGroup cols={2}>
+  <Card title="cypress.config.ui.ts" icon="browser">
+    Configuration for UI tests targeting web applications
+  </Card>
+  <Card title="cypress.config.api.ts" icon="server">
+    Configuration for API tests targeting REST endpoints
+  </Card>
+</CardGroup>
+
+## UI Test Configuration
+
+The UI configuration is optimized for browser-based testing:
+
+```typescript cypress.config.ui.ts
+import { defineConfig } from "cypress";
+
+export default defineConfig({
+  e2e: {
+    baseUrl: 'https://www.saucedemo.com/',
+    specPattern: 'cypress/e2e/ui/**/*.cy.ts',
+    supportFile: 'cypress/support/e2e.ts',
+    watchForFileChanges: false,
+    setupNodeEvents(on, config) {
+      // implement node event listeners here
+    },
+  },
+});
+```
+
+### UI Configuration Options
+
+<AccordionGroup>
+  <Accordion title="baseUrl">
+    The base URL for all `cy.visit()` commands in UI tests.
+
+    ```typescript
+    baseUrl: 'https://www.saucedemo.com/'
+    ```
+
+    **Usage in tests:**
+    ```typescript
+    cy.visit('/')  // → https://www.saucedemo.com/
+    cy.visit('/cart')  // → https://www.saucedemo.com/cart
+    ```
+
+    <Tip>
+      Use environment variables for different environments:
+      ```typescript
+      baseUrl: process.env.BASE_URL || 'https://www.saucedemo.com/'
+      ```
+    </Tip>
+  </Accordion>
+
+  <Accordion title="specPattern">
+    Glob pattern to locate UI test files.
+
+    ```typescript
+    specPattern: 'cypress/e2e/ui/**/*.cy.ts'
+    ```
+
+    This pattern:
+    - Looks in `cypress/e2e/ui/` directory
+    - Matches all files ending in `.cy.ts`
+    - Includes files in subdirectories (`**`)
+
+    **Example matches:**
+    - `cypress/e2e/ui/LoginPageSpec.cy.ts`
+    - `cypress/e2e/ui/checkout/payment.cy.ts`
+  </Accordion>
+
+  <Accordion title="watchForFileChanges">
+    Controls whether Cypress auto-reloads tests when files change.
+
+    ```typescript
+    watchForFileChanges: false
+    ```
+
+    - `false`: Tests don't auto-reload (recommended for stability)
+    - `true`: Tests reload on file changes (can be distracting)
+
+    <Note>
+      Setting this to `false` prevents unexpected test reruns during development, giving you more control.
+    </Note>
+  </Accordion>
+
+  <Accordion title="supportFile">
+    Path to the file that loads before all tests.
+
+    ```typescript
+    supportFile: 'cypress/support/e2e.ts'
+    ```
+
+    This file typically imports:
+    - Custom commands
+    - Global hooks
+    - Third-party plugins
+  </Accordion>
+</AccordionGroup>
+
+## API Test Configuration
+
+The API configuration targets REST endpoints:
+
+```typescript cypress.config.api.ts
+import { defineConfig } from "cypress";
+
+export default defineConfig({
+  e2e: {
+    baseUrl: 'https://restful-booker.herokuapp.com',
+    specPattern: 'cypress/e2e/api/**/*.cy.ts',
+    supportFile: 'cypress/support/e2e.ts',
+    watchForFileChanges: false,
+    setupNodeEvents(on, config) {
+      // implement node event listeners here
+    },
+  },
+});
+```
+
+### API Configuration Differences
+
+<Steps>
+  <Step title="Different baseUrl">
+    Points to the API endpoint instead of a web application:
+
+    ```typescript
+    baseUrl: 'https://restful-booker.herokuapp.com'
+    ```
+
+    **Usage in tests:**
+    ```typescript
+    cy.request('/booking')  // → https://restful-booker.herokuapp.com/booking
+    cy.request('/auth')     // → https://restful-booker.herokuapp.com/auth
+    ```
+  </Step>
+
+  <Step title="Different specPattern">
+    Only runs tests in the `api/` directory:
+
+    ```typescript
+    specPattern: 'cypress/e2e/api/**/*.cy.ts'
+    ```
+  </Step>
+
+  <Step title="Same supportFile">
+    Both configurations share the same support file, allowing shared commands and setup.
+  </Step>
+</Steps>
+
+## Running with Different Configurations
+
+Use the `--config-file` flag to specify which configuration to use:
+
+<CodeGroup>
+```bash UI Tests (Interactive)
+npx cypress open --config-file cypress.config.ui.ts
+# OR use the npm script
+npm run cy:open:ui
+```
+
+```bash API Tests (Interactive)
+npx cypress open --config-file cypress.config.api.ts
+# OR use the npm script
+npm run cy:open:api
+```
+
+```bash UI Tests (Headless)
+npx cypress run --config-file cypress.config.ui.ts
+# OR use the npm script
+npm run cy:run:ui
+```
+
+```bash API Tests (Headless)
+npx cypress run --config-file cypress.config.api.ts
+# OR use the npm script
+npm run cy:run:api
+```
+</CodeGroup>
+
+## Additional Configuration Options
+
+You can extend configurations with additional Cypress options:
+
+### Viewport Settings (UI Tests)
+
+```typescript cypress.config.ui.ts
+export default defineConfig({
+  e2e: {
+    baseUrl: 'https://www.saucedemo.com/',
+    specPattern: 'cypress/e2e/ui/**/*.cy.ts',
+    viewportWidth: 1280,
+    viewportHeight: 720,
+    // ...
+  },
+});
+```
+
+### Timeout Settings
+
+```typescript
+export default defineConfig({
+  e2e: {
+    baseUrl: 'https://www.saucedemo.com/',
+    defaultCommandTimeout: 10000,  // 10 seconds
+    requestTimeout: 15000,         // 15 seconds for API calls
+    responseTimeout: 15000,        // 15 seconds for responses
+    pageLoadTimeout: 30000,        // 30 seconds for page loads
+    // ...
+  },
+});
+```
+
+### Video and Screenshot Settings
+
+```typescript
+export default defineConfig({
+  e2e: {
+    baseUrl: 'https://www.saucedemo.com/',
+    video: true,                   // Record videos of test runs
+    screenshotOnRunFailure: true,  // Take screenshots on failure
+    videosFolder: 'cypress/videos',
+    screenshotsFolder: 'cypress/screenshots',
+    // ...
+  },
+});
+```
+
+### Browser Launch Options
+
+```typescript
+export default defineConfig({
+  e2e: {
+    baseUrl: 'https://www.saucedemo.com/',
+    setupNodeEvents(on, config) {
+      on('before:browser:launch', (browser, launchOptions) => {
+        if (browser.name === 'chrome') {
+          launchOptions.args.push('--disable-dev-shm-usage')
+        }
+        return launchOptions
+      })
+    },
+  },
+});
+```
+
+## Environment Variables
+
+Use environment variables for dynamic configuration:
+
+```typescript
+export default defineConfig({
+  e2e: {
+    baseUrl: process.env.CYPRESS_BASE_URL || 'https://www.saucedemo.com/',
+    env: {
+      apiUrl: 'https://restful-booker.herokuapp.com',
+      username: process.env.TEST_USERNAME,
+      password: process.env.TEST_PASSWORD,
+    },
+  },
+});
+```
+
+**Access in tests:**
+
+```typescript
+const apiUrl = Cypress.env('apiUrl')
+const username = Cypress.env('username')
+```
+
+**Set via command line:**
+
+```bash
+CYPRESS_BASE_URL=https://staging.example.com npm run cy:run:ui
+```
+
+## Configuration Inheritance
+
+You can create a base configuration and extend it:
+
+```typescript cypress.config.base.ts
+import { defineConfig } from "cypress";
+
+export const baseConfig = defineConfig({
+  e2e: {
+    supportFile: 'cypress/support/e2e.ts',
+    watchForFileChanges: false,
+    video: true,
+    screenshotOnRunFailure: true,
+  },
+});
+```
+
+```typescript cypress.config.ui.ts
+import { baseConfig } from './cypress.config.base'
+
+export default {
+  ...baseConfig,
+  e2e: {
+    ...baseConfig.e2e,
+    baseUrl: 'https://www.saucedemo.com/',
+    specPattern: 'cypress/e2e/ui/**/*.cy.ts',
+  },
+}
+```
+
+<Tip>
+  Configuration inheritance reduces duplication and ensures consistent settings across test types.
+</Tip>
+
+## setupNodeEvents
+
+The `setupNodeEvents` function allows you to tap into Node.js events:
+
+```typescript
+setupNodeEvents(on, config) {
+  // Task registration
+  on('task', {
+    log(message) {
+      console.log(message)
+      return null
+    },
+  })
+
+  // File preprocessing
+  on('file:preprocessor', (file) => {
+    // Custom file processing
+  })
+
+  // Before browser launch
+  on('before:browser:launch', (browser, launchOptions) => {
+    // Modify browser launch options
+    return launchOptions
+  })
+
+  return config
+}
+```
+
+**Use cases:**
+- Database seeding
+- File system operations
+- Custom reporting
+- Environment-specific setup
+
+## Configuration Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Separate Concerns" icon="split">
+    Keep UI and API configurations separate for clarity and optimization
+  </Card>
+  <Card title="Use Environment Variables" icon="key">
+    Never hardcode sensitive data or environment-specific values
+  </Card>
+  <Card title="Document Custom Settings" icon="file-lines">
+    Add comments explaining non-obvious configuration choices
+  </Card>
+  <Card title="Share Common Settings" icon="share-nodes">
+    Use configuration inheritance for shared options
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Tests not running">
+    Check that `specPattern` matches your test file locations:
+
+    ```bash
+    # List files that match the pattern
+    ls cypress/e2e/ui/**/*.cy.ts
+    ```
+  </Accordion>
+
+  <Accordion title="Wrong baseUrl used">
+    Ensure you're using the correct config file:
+
+    ```bash
+    # For UI tests
+    npm run cy:open:ui
+
+    # NOT
+    npm run cy:open:api
+    ```
+  </Accordion>
+
+  <Accordion title="Support file not loading">
+    Verify the `supportFile` path is correct:
+
+    ```typescript
+    supportFile: 'cypress/support/e2e.ts'  // Should match actual file
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Writing UI Tests" icon="browser" href="../guides/writing-ui-tests">
+    Apply UI configuration in your tests
+  </Card>
+  <Card title="Writing API Tests" icon="server" href="../guides/writing-api-tests">
+    Use API configuration for endpoint testing
+  </Card>
+  <Card title="Running Tests" icon="play" href="../guides/running-tests">
+    Execute tests with different configurations
+  </Card>
+  <Card title="Maintainability" icon="wrench" href="../best-practices/maintainability">
+    Keep configurations clean and maintainable
+  </Card>
+</CardGroup>

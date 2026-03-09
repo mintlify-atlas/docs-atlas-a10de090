@@ -1,80 +1,236 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get up and running with your first Cypress test in minutes. This guide walks you through running UI and API tests.
 ---
 
-## Get started in three steps
+## Running Your First Test
 
-Get your documentation site running locally and make your first customization.
+This quickstart guide will have you running tests in under 5 minutes.
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Start with UI Tests">
+    Open the Cypress Test Runner for UI tests:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+    ```bash
+    npm run cy:open:ui
+    ```
+
+    This launches Cypress with the UI configuration (`cypress.config.ui.ts`).
+  </Step>
+
+  <Step title="Select a Test">
+    In the Cypress Test Runner:
+    1. Choose your preferred browser (Chrome, Electron, etc.)
+    2. Click on `LoginPageSpec.cy.ts` from the test list
+    3. Watch the test run in the interactive browser
+  </Step>
+
+  <Step title="See the Results">
+    Cypress will automatically:
+    - Navigate to the application
+    - Execute login actions
+    - Display real-time test results
+    - Show detailed command logs
+  </Step>
+</Steps>
+
+## Running Tests Headlessly
+
+For CI/CD or quick verification, run tests in headless mode:
+
+<CodeGroup>
+```bash UI Tests
+npm run cy:run:ui
+```
+
+```bash API Tests
+npm run cy:run:api
+```
+</CodeGroup>
+
+### Understanding the Output
+
+When you run tests headlessly, you'll see:
+
+```bash
+  Running:  LoginPageSpec.cy.ts                                        (1 of 1)
+
+  User Authentication
+    ✓ Should log in successfully with valid credentials (2456ms)
+    ✓ Should not log in with a locked user credentials (876ms)
+    ✓ Should log in successfully with a problem user credentials (1234ms)
+
+  3 passing (5s)
+```
+
+## Your First UI Test Walkthrough
+
+Let's examine what happens in the login test:
+
+```typescript LoginPageSpec.cy.ts
+import LoginPage from "../../support/pages/LoginPage";
+import HomePage from "../../support/pages/HomePage";
+
+let loginPage: LoginPage
+let homePage: HomePage
+
+describe('User Authentication', () => {
+  beforeEach(() => {
+    // Load test data from fixtures
+    cy.fixture('users').as('userData')
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    // Initialize page objects
+    loginPage = new LoginPage()
+    homePage = new HomePage()
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    // Navigate to the application
+    cy.visit('/')
+  });
 
-### Step 2: Deploy your changes
+  it('Should log in successfully with valid credentials', () => {
+    cy.get('@userData').then((user: any) => {
+      // Use page object methods for clean, readable tests
+      loginPage.verifyLoginMainPage()
+      loginPage.typeUsername(user.standard)
+      loginPage.typePassword(user.password)
+      loginPage.clickOnLoginButton()
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+      // Verify successful login
+      homePage.verifyHomePageIsVisible()
+    })
+  });
+});
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+### What's Happening?
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Setup">
+    The `beforeEach` hook loads test data from `users.json` and initializes page objects for clean test structure.
+  </Step>
 
-### Step 3: Go live
+  <Step title="Navigation">
+    `cy.visit('/')` navigates to the baseUrl defined in `cypress.config.ui.ts` (https://www.saucedemo.com/).
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Actions">
+    Page object methods (`typeUsername`, `typePassword`, `clickOnLoginButton`) encapsulate element interactions.
+  </Step>
 
-## Next steps
+  <Step title="Verification">
+    `verifyHomePageIsVisible()` confirms the login succeeded by checking for the home page.
+  </Step>
+</Steps>
 
-Now that you have your docs running, explore these key features:
+## Running API Tests
 
-<CardGroup cols={2}>
+API tests are just as easy:
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+<Steps>
+  <Step title="Open API Test Runner">
+    ```bash
+    npm run cy:open:api
+    ```
+  </Step>
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+  <Step title="Run API Tests">
+    Select `GETSpec.cy.ts` from the test list to see API testing in action.
+  </Step>
+</Steps>
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+### Sample API Test
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+Here's a simple API test from the framework:
 
-</CardGroup>
+```typescript GETSpec.cy.ts
+describe('API Requests - GET', () => {
+  it('Should receive a 200 status response', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).its('status').should('eq', 200)
+  })
+
+  it('Should return an array', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).then((res) => {
+      expect(res.body).to.be.an('array')
+    })
+  })
+
+  it('Should have the correct headers', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).its('headers').its('content-type')
+      .should('include', 'application/json')
+  })
+});
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  API tests use the baseUrl from `cypress.config.api.ts` (https://restful-booker.herokuapp.com), so all requests are relative to that endpoint.
 </Note>
+
+## Available NPM Scripts
+
+The framework provides convenient npm scripts:
+
+```json package.json
+{
+  "scripts": {
+    "cy:open:ui": "cypress open --config-file cypress.config.ui.ts",
+    "cy:open:api": "cypress open --config-file cypress.config.api.ts",
+    "cy:run:ui": "cypress run --config-file cypress.config.ui.ts",
+    "cy:run:api": "cypress run --config-file cypress.config.api.ts"
+  }
+}
+```
+
+<CardGroup cols={2}>
+  <Card title="cy:open:ui" icon="browser">
+    Opens Cypress Test Runner for UI tests with interactive browser
+  </Card>
+  <Card title="cy:open:api" icon="server">
+    Opens Cypress Test Runner for API tests
+  </Card>
+  <Card title="cy:run:ui" icon="play">
+    Runs UI tests headlessly (perfect for CI/CD)
+  </Card>
+  <Card title="cy:run:api" icon="code">
+    Runs API tests headlessly
+  </Card>
+</CardGroup>
+
+## Quick Tips
+
+<Tip>
+  **Interactive vs Headless**: Use `cy:open` during development to see tests run and debug interactively. Use `cy:run` for CI/CD pipelines and quick verification.
+</Tip>
+
+<Tip>
+  **Test Isolation**: Each test runs in isolation. The `beforeEach` hook ensures a clean state before every test.
+</Tip>
+
+<Warning>
+  The API tests use a public API endpoint (restful-booker.herokuapp.com). Data may change between test runs. For production use, consider mocking or using a dedicated test environment.
+</Warning>
+
+## What's Next?
+
+<CardGroup cols={2}>
+  <Card title="Project Structure" icon="folder-tree" href="./concepts/project-structure">
+    Understand how files are organized
+  </Card>
+  <Card title="Page Object Model" icon="layer-group" href="./concepts/page-object-model">
+    Learn the POM pattern in depth
+  </Card>
+  <Card title="Writing UI Tests" icon="browser" href="./guides/writing-ui-tests">
+    Create your own UI tests
+  </Card>
+  <Card title="Writing API Tests" icon="server" href="./guides/writing-api-tests">
+    Build comprehensive API test suites
+  </Card>
+</CardGroup>

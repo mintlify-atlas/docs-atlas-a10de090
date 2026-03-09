@@ -1,0 +1,543 @@
+---
+title: Running Tests
+description: Learn all the ways to execute your Cypress tests - interactive mode, headless mode, CI/CD integration, and advanced execution options.
+---
+
+## Test Execution Overview
+
+Cypress offers multiple ways to run your tests, from interactive development to automated CI/CD pipelines.
+
+<CardGroup cols={2}>
+  <Card title="Interactive Mode" icon="browser">
+    Visual test runner for development and debugging
+  </Card>
+  <Card title="Headless Mode" icon="terminal">
+    Fast execution for CI/CD and quick verification
+  </Card>
+  <Card title="Browser Selection" icon="window">
+    Run tests in Chrome, Firefox, Edge, or Electron
+  </Card>
+  <Card title="Filtered Execution" icon="filter">
+    Run specific tests, files, or test suites
+  </Card>
+</CardGroup>
+
+## NPM Scripts
+
+The framework provides convenient scripts in `package.json`:
+
+```json package.json
+{
+  "scripts": {
+    "cy:open:ui": "cypress open --config-file cypress.config.ui.ts",
+    "cy:open:api": "cypress open --config-file cypress.config.api.ts",
+    "cy:run:ui": "cypress run --config-file cypress.config.ui.ts",
+    "cy:run:api": "cypress run --config-file cypress.config.api.ts"
+  }
+}
+```
+
+## Interactive Mode
+
+Interactive mode opens the Cypress Test Runner with a visual interface:
+
+<CodeGroup>
+```bash UI Tests
+npm run cy:open:ui
+```
+
+```bash API Tests
+npm run cy:open:api
+```
+</CodeGroup>
+
+### What Interactive Mode Provides
+
+<Steps>
+  <Step title="Browser Selection">
+    Choose which browser to run tests in (Chrome, Electron, Edge, Firefox)
+  </Step>
+  <Step title="Test Selection">
+    Click on individual test files to run them
+  </Step>
+  <Step title="Real-Time Execution">
+    Watch tests run in a real browser with visual feedback
+  </Step>
+  <Step title="Time Travel">
+    Hover over commands to see application state at that moment
+  </Step>
+  <Step title="Auto-Reload">
+    Tests automatically reload when you save changes (if enabled)
+  </Step>
+</Steps>
+
+<Tip>
+  Use interactive mode during development to debug tests and see exactly what's happening in the application.
+</Tip>
+
+## Headless Mode
+
+Headless mode runs tests without opening a browser window:
+
+<CodeGroup>
+```bash UI Tests
+npm run cy:run:ui
+```
+
+```bash API Tests
+npm run cy:run:api
+```
+</CodeGroup>
+
+### Headless Mode Output
+
+You'll see output like this:
+
+```bash
+====================================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        14.5.4                                                                       │
+  │ Browser:        Electron 118 (headless)                                                      │
+  │ Node Version:   v18.17.0 (/usr/local/bin/node)                                               │
+  │ Specs:          3 found (LoginPageSpec.cy.ts, HomePageSpec.cy.ts, CheckoutPageSpec.cy.ts)   │
+  │ Searched:       cypress/e2e/ui/**/*.cy.ts                                                    │
+  └────────────────────────────────────────────────────────────────────────────────┘
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  LoginPageSpec.cy.ts                                                            (1 of 3)
+
+
+  User Authentication
+    ✓ Should log in successfully with valid credentials (2456ms)
+    ✓ Should not log in with a locked user credentials (876ms)
+    ✓ Should log in successfully with a problem user credentials (1234ms)
+    ✓ Should log in successfully with a glitched performance user credentials (2100ms)
+    ✓ Should log in successfully with a visual issues user credentials (1150ms)
+
+
+  5 passing (8s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        5                                                                            │
+  │ Passing:      5                                                                            │
+  │ Failing:      0                                                                            │
+  │ Pending:      0                                                                            │
+  │ Skipped:      0                                                                            │
+  │ Screenshots:  0                                                                            │
+  │ Video:        true                                                                         │
+  │ Duration:     8 seconds                                                                    │
+  │ Spec Ran:     LoginPageSpec.cy.ts                                                          │
+  └────────────────────────────────────────────────────────────────────────────────┘
+```
+
+<Note>
+  Headless mode is perfect for CI/CD pipelines where you need fast, automated test execution without a UI.
+</Note>
+
+## Browser Selection
+
+Run tests in different browsers:
+
+<CodeGroup>
+```bash Chrome
+npx cypress run --config-file cypress.config.ui.ts --browser chrome
+```
+
+```bash Firefox
+npx cypress run --config-file cypress.config.ui.ts --browser firefox
+```
+
+```bash Edge
+npx cypress run --config-file cypress.config.ui.ts --browser edge
+```
+
+```bash Electron (default)
+npx cypress run --config-file cypress.config.ui.ts --browser electron
+```
+</CodeGroup>
+
+### Available Browsers
+
+Check which browsers Cypress detected:
+
+```bash
+npx cypress info
+```
+
+Output:
+```bash
+Detected 3 browsers installed:
+
+1. Chrome
+   - Name: chrome
+   - Channel: stable
+   - Version: 120.0.6099.109
+   - Executable: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+
+2. Firefox
+   - Name: firefox
+   - Channel: stable  
+   - Version: 121.0
+   - Executable: /Applications/Firefox.app/Contents/MacOS/firefox
+
+3. Electron
+   - Name: electron
+   - Channel: stable
+   - Version: 118.0.5993.159
+```
+
+## Running Specific Tests
+
+### Single Test File
+
+```bash
+npx cypress run --config-file cypress.config.ui.ts --spec "cypress/e2e/ui/LoginPageSpec.cy.ts"
+```
+
+### Multiple Test Files
+
+```bash
+npx cypress run --config-file cypress.config.ui.ts --spec "cypress/e2e/ui/LoginPageSpec.cy.ts,cypress/e2e/ui/HomePageSpec.cy.ts"
+```
+
+### Pattern Matching
+
+```bash
+# Run all login-related tests
+npx cypress run --config-file cypress.config.ui.ts --spec "cypress/e2e/ui/*Login*.cy.ts"
+
+# Run all tests in a directory
+npx cypress run --config-file cypress.config.ui.ts --spec "cypress/e2e/ui/**/*.cy.ts"
+```
+
+## Filtering Tests with .only and .skip
+
+### Run Only Specific Tests
+
+Use `.only` to run a single test:
+
+```typescript
+it.only('Should log in successfully', () => {
+  // Only this test will run
+})
+
+it('Should log out', () => {
+  // This test will be skipped
+})
+```
+
+Or an entire describe block:
+
+```typescript
+describe.only('User Authentication', () => {
+  // Only tests in this block will run
+})
+
+describe('Product Management', () => {
+  // All tests in this block will be skipped
+})
+```
+
+### Skip Specific Tests
+
+Use `.skip` to skip tests:
+
+```typescript
+it.skip('Should handle edge case', () => {
+  // This test will be skipped
+})
+
+it('Should log in successfully', () => {
+  // This test will run
+})
+```
+
+<Warning>
+  Remember to remove `.only` and `.skip` before committing code! They're for development only.
+</Warning>
+
+## Parallel Execution
+
+Run tests in parallel for faster execution:
+
+```bash
+# Requires Cypress Dashboard or CI provider
+npx cypress run --config-file cypress.config.ui.ts --parallel --record --key YOUR_RECORD_KEY
+```
+
+<Note>
+  Parallel execution requires a CI setup with multiple machines or Cypress Cloud.
+</Note>
+
+## Environment-Specific Execution
+
+### Using Environment Variables
+
+```bash
+# Set base URL via environment variable
+CYPRESS_BASE_URL=https://staging.example.com npm run cy:run:ui
+
+# Set custom environment variable
+CYPRESS_API_KEY=test123 npm run cy:run:api
+```
+
+### Using --env Flag
+
+```bash
+npx cypress run --config-file cypress.config.ui.ts --env baseUrl=https://staging.example.com,apiKey=test123
+```
+
+**Access in tests:**
+
+```typescript
+const apiKey = Cypress.env('apiKey')
+const baseUrl = Cypress.env('baseUrl')
+```
+
+## CI/CD Integration
+
+### GitHub Actions Example
+
+```yaml .github/workflows/cypress.yml
+name: Cypress Tests
+
+on: [push, pull_request]
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run UI tests
+        run: npm run cy:run:ui
+      
+      - name: Upload screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+
+  api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run API tests
+        run: npm run cy:run:api
+```
+
+### GitLab CI Example
+
+```yaml .gitlab-ci.yml
+image: cypress/browsers:node18.17.0-chrome118.0.5993.88-1-ff118.0.2-edge118.0.2088.46-1
+
+stages:
+  - test
+
+ui-tests:
+  stage: test
+  script:
+    - npm ci
+    - npm run cy:run:ui
+  artifacts:
+    when: on_failure
+    paths:
+      - cypress/screenshots
+      - cypress/videos
+    expire_in: 1 week
+
+api-tests:
+  stage: test
+  script:
+    - npm ci
+    - npm run cy:run:api
+```
+
+### Docker Execution
+
+```dockerfile Dockerfile
+FROM cypress/included:14.5.4
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+CMD ["npm", "run", "cy:run:ui"]
+```
+
+**Run in Docker:**
+
+```bash
+docker build -t cypress-tests .
+docker run cypress-tests
+```
+
+## Advanced Execution Options
+
+### Record Test Results
+
+```bash
+npx cypress run --config-file cypress.config.ui.ts --record --key YOUR_PROJECT_KEY
+```
+
+### Configure Reporters
+
+```bash
+# Use JUnit reporter for CI
+npx cypress run --config-file cypress.config.ui.ts --reporter junit --reporter-options "mochaFile=results/test-results-[hash].xml"
+
+# Use multiple reporters
+npx cypress run --config-file cypress.config.ui.ts --reporter cypress-multi-reporters
+```
+
+### Control Video Recording
+
+```bash
+# Disable video recording
+npx cypress run --config-file cypress.config.ui.ts --config video=false
+
+# Record videos only on failure
+npx cypress run --config-file cypress.config.ui.ts --config video=true,videoUploadOnPasses=false
+```
+
+### Adjust Timeouts
+
+```bash
+npx cypress run --config-file cypress.config.ui.ts --config defaultCommandTimeout=10000,requestTimeout=15000
+```
+
+## Debugging Failed Tests
+
+### Screenshots on Failure
+
+Cypress automatically takes screenshots when tests fail. Find them in:
+
+```bash
+cypress/screenshots/
+```
+
+### Videos
+
+Videos of test runs are saved to:
+
+```bash
+cypress/videos/
+```
+
+### Debug Mode
+
+Run tests with debug output:
+
+```bash
+DEBUG=cypress:* npm run cy:run:ui
+```
+
+### Headed Mode in CI
+
+Run with visible browser in CI for debugging:
+
+```bash
+npx cypress run --config-file cypress.config.ui.ts --headed --no-exit
+```
+
+## Test Execution Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use interactive mode for development">
+    Develop and debug tests using `cy:open` for visual feedback:
+
+    ```bash
+    npm run cy:open:ui
+    ```
+  </Accordion>
+
+  <Accordion title="Use headless mode for CI/CD">
+    Run tests in CI pipelines using `cy:run` for speed:
+
+    ```bash
+    npm run cy:run:ui
+    ```
+  </Accordion>
+
+  <Accordion title="Test in multiple browsers">
+    Ensure cross-browser compatibility:
+
+    ```bash
+    npm run cy:run:ui -- --browser chrome
+    npm run cy:run:ui -- --browser firefox
+    ```
+  </Accordion>
+
+  <Accordion title="Keep test runs fast">
+    Run only changed tests during development:
+
+    ```bash
+    npx cypress run --config-file cypress.config.ui.ts --spec "cypress/e2e/ui/LoginPageSpec.cy.ts"
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Performance Tips
+
+<CardGroup cols={2}>
+  <Card title="Disable Video" icon="video-slash">
+    Speed up test runs by disabling video recording during development
+  </Card>
+  <Card title="Run in Electron" icon="bolt">
+    Electron browser is typically faster than Chrome or Firefox
+  </Card>
+  <Card title="Use --headed Sparingly" icon="eye">
+    Headed mode is slower; use only when debugging
+  </Card>
+  <Card title="Parallelize in CI" icon="server">
+    Split tests across multiple CI machines for faster feedback
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Test Organization" icon="folder-tree" href="../best-practices/test-organization">
+    Structure tests for efficient execution
+  </Card>
+  <Card title="Maintainability" icon="wrench" href="../best-practices/maintainability">
+    Keep your test suite maintainable
+  </Card>
+  <Card title="Configuration" icon="gear" href="../concepts/configuration">
+    Optimize Cypress configuration
+  </Card>
+  <Card title="TypeScript Usage" icon="code" href="../best-practices/typescript-usage">
+    Leverage TypeScript features
+  </Card>
+</CardGroup>

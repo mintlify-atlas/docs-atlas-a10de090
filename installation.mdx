@@ -1,0 +1,191 @@
+---
+title: Installation
+description: Set up the Cypress Automation Framework on your local machine with all required dependencies and tools.
+---
+
+## Prerequisites
+
+Before installing the framework, ensure you have the following installed:
+
+<CardGroup cols={2}>
+  <Card title="Node.js" icon="node">
+    Version 14.x or higher (LTS recommended)
+  </Card>
+  <Card title="npm" icon="box">
+    Comes with Node.js installation
+  </Card>
+  <Card title="Git" icon="git">
+    For cloning the repository
+  </Card>
+  <Card title="Code Editor" icon="code">
+    VS Code recommended for TypeScript support
+  </Card>
+</CardGroup>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    Clone the project to your local machine:
+
+    ```bash
+    git clone https://github.com/iZ3B4Z/CypressAutomation.git
+    cd CypressAutomation
+    ```
+  </Step>
+
+  <Step title="Install Dependencies">
+    Install all required npm packages:
+
+    ```bash
+    npm install
+    ```
+
+    This will install:
+    - **cypress** (^14.5.4) - The core testing framework
+    - **typescript** (^5.9.3) - TypeScript compiler and type definitions
+    - **cypress-xpath** (^2.0.1) - XPath selector support
+  </Step>
+
+  <Step title="Verify Installation">
+    Verify that Cypress is installed correctly:
+
+    ```bash
+    npx cypress verify
+    ```
+
+    You should see output similar to:
+
+    ```bash
+    ✔ Verified Cypress! /Users/username/Library/Caches/Cypress/14.5.4/Cypress.app
+    ```
+  </Step>
+
+  <Step title="Open Cypress">
+    Test the installation by opening Cypress:
+
+    ```bash
+    npx cypress open
+    ```
+
+    This will launch the Cypress Test Runner interface.
+  </Step>
+</Steps>
+
+## Project Dependencies
+
+Here's what gets installed with `npm install`:
+
+```json package.json
+{
+  "dependencies": {
+    "cypress": "^14.5.4",
+    "cypress-xpath": "^2.0.1",
+    "typescript": "^5.9.3"
+  }
+}
+```
+
+### Dependency Details
+
+- **cypress**: The main testing framework that provides the test runner, assertion library, and browser automation capabilities.
+- **typescript**: Adds static typing to your tests, improving code quality and developer experience.
+- **cypress-xpath**: Extends Cypress with XPath selector support, useful for legacy applications or complex DOM traversal.
+
+## Browser Setup
+
+Cypress supports multiple browsers out of the box:
+
+<Tip>
+  By default, Cypress uses Electron (a Chromium-based browser). You can also run tests in Chrome, Edge, or Firefox.
+</Tip>
+
+### Running with Different Browsers
+
+```bash
+# Run with Chrome
+npx cypress run --browser chrome
+
+# Run with Firefox
+npx cypress run --browser firefox
+
+# Run with Edge
+npx cypress run --browser edge
+```
+
+## IDE Setup (Optional but Recommended)
+
+### Visual Studio Code
+
+For the best development experience with TypeScript:
+
+1. Install the following VS Code extensions:
+   - **Cypress Snippets** - Code snippets for Cypress commands
+   - **ESLint** - Linting support
+   - **TypeScript and JavaScript Language Features** (built-in)
+
+2. VS Code will automatically detect TypeScript and provide IntelliSense for Cypress commands.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Cypress verification fails">
+    If `npx cypress verify` fails, try:
+
+    ```bash
+    # Clear Cypress cache
+    npx cypress cache clear
+
+    # Reinstall Cypress
+    npm install cypress --force
+    npx cypress install
+    ```
+  </Accordion>
+
+  <Accordion title="TypeScript errors in test files">
+    Ensure your IDE is using the workspace TypeScript version:
+
+    In VS Code: `Cmd/Ctrl + Shift + P` → "TypeScript: Select TypeScript Version" → "Use Workspace Version"
+  </Accordion>
+
+  <Accordion title="Permission errors on macOS/Linux">
+    If you encounter permission errors, avoid using `sudo`. Instead:
+
+    ```bash
+    # Fix npm permissions
+    mkdir ~/.npm-global
+    npm config set prefix '~/.npm-global'
+    export PATH=~/.npm-global/bin:$PATH
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Verify Your Setup
+
+After installation, verify everything is working:
+
+```bash
+# Check Node.js version
+node --version
+
+# Check npm version
+npm --version
+
+# Check Cypress installation
+npx cypress version
+```
+
+<Note>
+  You should see Cypress version 14.5.4 or higher, Node.js 14.x or higher, and npm 6.x or higher.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart Guide" icon="rocket" href="./quickstart">
+    Run your first test and see the framework in action
+  </Card>
+  <Card title="Project Structure" icon="folder-tree" href="./concepts/project-structure">
+    Learn how the project is organized
+  </Card>
+</CardGroup>

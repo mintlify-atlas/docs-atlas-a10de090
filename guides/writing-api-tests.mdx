@@ -1,0 +1,585 @@
+---
+title: Writing API Tests
+description: Master API testing with Cypress request commands, response validation, and performance testing for REST endpoints.
+---
+
+## API Testing Overview
+
+API tests in this framework validate REST endpoints using Cypress's `cy.request()` command. Unlike UI tests, API tests don't use page objects - they interact directly with HTTP endpoints.
+
+## Basic API Test Structure
+
+```typescript
+describe('API Requests - GET', () => {
+  it('Should receive a 200 status response', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).its('status').should('eq', 200)
+  })
+});
+```
+
+### API Test Anatomy
+
+<Steps>
+  <Step title="Describe Block">
+    Groups related API tests together (e.g., all GET requests).
+  </Step>
+  <Step title="Request">
+    Uses `cy.request()` to make HTTP calls to the API.
+  </Step>
+  <Step title="Assertions">
+    Validates response status, headers, body, and performance.
+  </Step>
+</Steps>
+
+## Complete API Test Example
+
+Here's a real test suite from the framework:
+
+```typescript GETSpec.cy.ts
+/// <reference types="cypress" />
+
+describe('API Requests - GET', () => {
+  it('Should receive a 200 status response', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).its('status').should('eq', 200)
+  })
+
+  it('Should last no more than 1 second', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).then((res) => {
+      expect(res.duration).to.be.lessThan(1000)
+    })
+  })
+
+  it('Should have the correct headers', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).its('headers').its('content-type')
+      .should('include', 'application/json')
+  })
+
+  it('Should return an array', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).then((res) => {
+      expect(res.body).to.be.an('array')
+    })
+  })
+
+  it('Should have a bookingid as property for each one', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).then((res) => {
+      res.body.forEach(item => {
+        expect(item).to.have.property('bookingid').that.is.a('number')
+      })
+    })
+  })
+
+  it('Should return at least 1 result', () => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+    }).then((res) => {
+      expect(res.body).to.not.be.empty
+    })
+  })
+});
+```
+
+## Request Configuration
+
+The `cy.request()` command accepts various options:
+
+<CodeGroup>
+```typescript GET Request
+cy.request({
+  method: 'GET',
+  url: '/booking/1',
+})
+```
+
+```typescript POST Request
+cy.request({
+  method: 'POST',
+  url: '/booking',
+  body: {
+    firstname: 'John',
+    lastname: 'Doe',
+    totalprice: 111,
+    depositpaid: true,
+    bookingdates: {
+      checkin: '2024-01-01',
+      checkout: '2024-01-10'
+    }
+  }
+})
+```
+
+```typescript With Headers
+cy.request({
+  method: 'POST',
+  url: '/auth',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: {
+    username: 'admin',
+    password: 'password123'
+  }
+})
+```
+
+```typescript With Query Parameters
+cy.request({
+  method: 'GET',
+  url: '/booking',
+  qs: {
+    firstname: 'John',
+    lastname: 'Doe'
+  }
+})
+```
+</CodeGroup>
+
+### Request Options
+
+- **method**: HTTP method (GET, POST, PUT, DELETE, PATCH)
+- **url**: Endpoint URL (relative to baseUrl in config)
+- **body**: Request payload for POST/PUT/PATCH
+- **headers**: Custom HTTP headers
+- **qs**: Query string parameters
+- **auth**: Basic authentication
+- **timeout**: Request timeout in milliseconds
+
+## Response Validation
+
+### Status Code Validation
+
+```typescript
+it('Should return 200 for successful GET', () => {
+  cy.request('GET', '/booking')
+    .its('status')
+    .should('eq', 200)
+})
+
+it('Should return 404 for non-existent resource', () => {
+  cy.request({
+    method: 'GET',
+    url: '/booking/99999',
+    failOnStatusCode: false  // Don't fail test on 4xx/5xx
+  }).its('status').should('eq', 404)
+})
+```
+
+### Header Validation
+
+```typescript
+it('Should have correct content-type header', () => {
+  cy.request('/booking')
+    .its('headers')
+    .its('content-type')
+    .should('include', 'application/json')
+})
+
+it('Should have CORS headers', () => {
+  cy.request('/booking').then((res) => {
+    expect(res.headers).to.have.property('access-control-allow-origin')
+  })
+})
+```
+
+### Body Validation
+
+```typescript
+it('Should return array of bookings', () => {
+  cy.request('/booking').then((res) => {
+    expect(res.body).to.be.an('array')
+    expect(res.body).to.not.be.empty
+  })
+})
+
+it('Should have required properties', () => {
+  cy.request('/booking/1').then((res) => {
+    expect(res.body).to.have.property('firstname')
+    expect(res.body).to.have.property('lastname')
+    expect(res.body).to.have.property('totalprice')
+    expect(res.body.totalprice).to.be.a('number')
+  })
+})
+```
+
+### Performance Validation
+
+```typescript
+it('Should respond within 1 second', () => {
+  cy.request('/booking').then((res) => {
+    expect(res.duration).to.be.lessThan(1000)
+  })
+})
+
+it('Should respond within 500ms for cached data', () => {
+  cy.request({
+    method: 'GET',
+    url: '/booking/1',
+    headers: {
+      'Cache-Control': 'max-age=3600'
+    }
+  }).then((res) => {
+    expect(res.duration).to.be.lessThan(500)
+  })
+})
+```
+
+<Tip>
+  The `duration` property in the response shows how long the request took in milliseconds.
+</Tip>
+
+## Testing with Fixtures
+
+Use fixtures to validate API responses against expected data:
+
+```json bookings.json
+[
+  {
+    "firstname": "James",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2018-01-01",
+      "checkout": "2019-01-01"
+    },
+    "additionalneeds": "Breakfast"
+  }
+]
+```
+
+**Using in tests:**
+
+```typescript
+it('Should return specific booking data', () => {
+  cy.fixture('bookings').then((bookingData: any) => {
+    for (let i = 1; i < 4; i++) {
+      cy.request({
+        method: 'GET',
+        url: `/booking/${i}`,
+      }).then((res) => {
+        const { firstname, lastname, totalprice, depositpaid } = res.body
+        expect(firstname).to.equal(bookingData[i - 1].firstname)
+        expect(lastname).to.equal(bookingData[i - 1].lastname)
+        expect(totalprice).to.equal(bookingData[i - 1].totalprice)
+        expect(depositpaid).to.equal(bookingData[i - 1].depositpaid)
+      })
+    }
+  })
+})
+```
+
+<Note>
+  This approach works well for controlled test environments. For public APIs, you may need to use more flexible assertions.
+</Note>
+
+## Advanced API Testing Patterns
+
+### Pattern 1: Request Chaining
+
+```typescript
+it('Should create and retrieve booking', () => {
+  let bookingId: number
+
+  // Create booking
+  cy.request({
+    method: 'POST',
+    url: '/booking',
+    body: {
+      firstname: 'Test',
+      lastname: 'User',
+      totalprice: 100,
+      depositpaid: true,
+      bookingdates: {
+        checkin: '2024-01-01',
+        checkout: '2024-01-10'
+      }
+    }
+  }).then((res) => {
+    expect(res.status).to.eq(200)
+    bookingId = res.body.bookingid
+
+    // Retrieve created booking
+    cy.request(`/booking/${bookingId}`).then((getRes) => {
+      expect(getRes.body.firstname).to.eq('Test')
+      expect(getRes.body.lastname).to.eq('User')
+    })
+  })
+})
+```
+
+### Pattern 2: Authentication Flow
+
+```typescript
+it('Should authenticate and access protected endpoint', () => {
+  let authToken: string
+
+  // Get auth token
+  cy.request({
+    method: 'POST',
+    url: '/auth',
+    body: {
+      username: 'admin',
+      password: 'password123'
+    }
+  }).then((res) => {
+    authToken = res.body.token
+
+    // Use token for authenticated request
+    cy.request({
+      method: 'DELETE',
+      url: '/booking/1',
+      headers: {
+        'Cookie': `token=${authToken}`
+      }
+    }).its('status').should('eq', 201)
+  })
+})
+```
+
+### Pattern 3: Data-Driven Testing
+
+```typescript
+it('Should handle multiple booking queries', () => {
+  const queries = [
+    { firstname: 'John', lastname: 'Doe' },
+    { firstname: 'Jane', lastname: 'Smith' },
+    { firstname: 'Bob', lastname: 'Johnson' }
+  ]
+
+  queries.forEach(query => {
+    cy.request({
+      method: 'GET',
+      url: '/booking',
+      qs: query
+    }).then((res) => {
+      expect(res.status).to.eq(200)
+      expect(res.body).to.be.an('array')
+    })
+  })
+})
+```
+
+### Pattern 4: Error Handling
+
+```typescript
+it('Should handle invalid request gracefully', () => {
+  cy.request({
+    method: 'POST',
+    url: '/booking',
+    body: {
+      // Missing required fields
+      firstname: 'Test'
+    },
+    failOnStatusCode: false
+  }).then((res) => {
+    expect(res.status).to.be.oneOf([400, 500])
+    expect(res.body).to.have.property('error')
+  })
+})
+```
+
+## Schema Validation
+
+Validate response structure using Cypress assertions:
+
+```typescript
+it('Should match booking schema', () => {
+  cy.request('/booking/1').then((res) => {
+    const booking = res.body
+    
+    // Validate top-level properties
+    expect(booking).to.have.all.keys(
+      'firstname',
+      'lastname',
+      'totalprice',
+      'depositpaid',
+      'bookingdates',
+      'additionalneeds'
+    )
+    
+    // Validate nested object
+    expect(booking.bookingdates).to.have.all.keys('checkin', 'checkout')
+    
+    // Validate types
+    expect(booking.firstname).to.be.a('string')
+    expect(booking.totalprice).to.be.a('number')
+    expect(booking.depositpaid).to.be.a('boolean')
+  })
+})
+```
+
+## Testing Different HTTP Methods
+
+<CodeGroup>
+```typescript GET
+it('Should retrieve resource', () => {
+  cy.request('GET', '/booking/1')
+    .its('status')
+    .should('eq', 200)
+})
+```
+
+```typescript POST
+it('Should create resource', () => {
+  cy.request({
+    method: 'POST',
+    url: '/booking',
+    body: { /* booking data */ }
+  }).its('status').should('eq', 200)
+})
+```
+
+```typescript PUT
+it('Should update resource', () => {
+  cy.request({
+    method: 'PUT',
+    url: '/booking/1',
+    body: { /* updated data */ },
+    headers: { 'Cookie': 'token=abc123' }
+  }).its('status').should('eq', 200)
+})
+```
+
+```typescript DELETE
+it('Should delete resource', () => {
+  cy.request({
+    method: 'DELETE',
+    url: '/booking/1',
+    headers: { 'Cookie': 'token=abc123' }
+  }).its('status').should('eq', 201)
+})
+```
+</CodeGroup>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Test one thing per test">
+    Keep tests focused on a single assertion:
+
+    ```typescript
+    // ✅ Good - focused test
+    it('Should return 200 status', () => {
+      cy.request('/booking').its('status').should('eq', 200)
+    })
+
+    it('Should return array', () => {
+      cy.request('/booking').then(res => {
+        expect(res.body).to.be.an('array')
+      })
+    })
+
+    // ❌ Bad - testing multiple things
+    it('Should work correctly', () => {
+      cy.request('/booking').then(res => {
+        expect(res.status).to.eq(200)
+        expect(res.body).to.be.an('array')
+        expect(res.headers['content-type']).to.include('json')
+      })
+    })
+    ```
+  </Accordion>
+
+  <Accordion title="Use failOnStatusCode wisely">
+    Set `failOnStatusCode: false` when testing error cases:
+
+    ```typescript
+    it('Should return 404 for invalid ID', () => {
+      cy.request({
+        method: 'GET',
+        url: '/booking/invalid',
+        failOnStatusCode: false
+      }).its('status').should('eq', 404)
+    })
+    ```
+  </Accordion>
+
+  <Accordion title="Validate response times">
+    Include performance assertions:
+
+    ```typescript
+    it('Should respond quickly', () => {
+      cy.request('/booking').then(res => {
+        expect(res.duration).to.be.lessThan(2000)
+      })
+    })
+    ```
+  </Accordion>
+
+  <Accordion title="Clean up test data">
+    Delete created resources after tests:
+
+    ```typescript
+    it('Should create and clean up booking', () => {
+      cy.request('POST', '/booking', { /* data */ })
+        .then(res => {
+          const id = res.body.bookingid
+          
+          // Test logic here
+          
+          // Clean up
+          cy.request({
+            method: 'DELETE',
+            url: `/booking/${id}`,
+            headers: { 'Cookie': 'token=abc' }
+          })
+        })
+    })
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Running API Tests
+
+<CodeGroup>
+```bash Interactive Mode
+npm run cy:open:api
+```
+
+```bash Headless Mode
+npm run cy:run:api
+```
+
+```bash Single Test File
+npx cypress run --config-file cypress.config.api.ts --spec "cypress/e2e/api/GETSpec.cy.ts"
+```
+</CodeGroup>
+
+<Note>
+  API tests run much faster than UI tests since they don't involve browser rendering.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Using Fixtures" icon="database" href="./using-fixtures">
+    Manage API test data with fixtures
+  </Card>
+  <Card title="Running Tests" icon="play" href="./running-tests">
+    Learn all test execution options
+  </Card>
+  <Card title="Test Organization" icon="folder-tree" href="../best-practices/test-organization">
+    Structure your API test suite
+  </Card>
+  <Card title="Maintainability" icon="wrench" href="../best-practices/maintainability">
+    Keep API tests maintainable
+  </Card>
+</CardGroup>
